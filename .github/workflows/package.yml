@@ -142,6 +142,12 @@ jobs:
           path: uefi-sheng
           submodules: false
 
+      - name: patch ShengUfs for unixnu dual-boot partition
+        run: |
+          sed -i '' 's/static const char wanted\[\] = "userdata";/static const char wanted[] = "unixnu";/' device/drivers/ShengUfs/RootLayout.h
+          grep -n 'wanted\[\]' device/drivers/ShengUfs/RootLayout.h
+          grep -q 'wanted\[\] = "unixnu"' device/drivers/ShengUfs/RootLayout.h
+
       - name: select Xcode
         run: |
           XCODE_DEV=""
