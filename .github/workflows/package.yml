@@ -147,6 +147,8 @@ jobs:
           sed -i '' 's/static const char wanted\[\] = "userdata";/static const char wanted[] = "unixnu";/' device/drivers/ShengUfs/RootLayout.h
           grep -n 'wanted\[\]' device/drivers/ShengUfs/RootLayout.h
           grep -q 'wanted\[\] = "unixnu"' device/drivers/ShengUfs/RootLayout.h
+          sed -i '' 's/MACHINE_FLAGS_ARM64_BCM2837 = -DARM64_BOARD_CONFIG_BCM2837$/MACHINE_FLAGS_ARM64_BCM2837 = -DARM64_BOARD_CONFIG_BCM2837 -march=armv8.2-a/' UniXNU/patches/xnu-12377/bcm2837-machine-config.patch
+          grep -n 'MACHINE_FLAGS_ARM64_BCM2837' UniXNU/patches/xnu-12377/bcm2837-machine-config.patch
 
       - name: select Xcode
         run: |
@@ -189,7 +191,9 @@ jobs:
           for name in clang llvm-lib llvm-rc llvm-nm llvm-objcopy lld-link; do
             ln -sf "$HOME/llvm19/bin/$name" "$TOOLCHAIN_DIR/$name"
           done
-          ln -sf "$HOME/llvm19/bin/llvm-objcopy" "$HOME/.local/bin/llvm-objcopy"
+          for tool in llvm-objcopy llvm-nm llvm-ar llvm-strip llvm-lib llvm-rc lld-link; do
+            ln -sf "$HOME/llvm19/bin/$tool" "$HOME/.local/bin/$tool"
+          done
           echo "CLANG_BIN=$TOOLCHAIN_DIR/" >> "$GITHUB_ENV"
           echo "NATIVE_METAL_DIR=$(pwd)/NativeMetal" >> "$GITHUB_ENV"
           echo "UNIXNU_NATIVEMETAL_DIR=$(pwd)/NativeMetal" >> "$GITHUB_ENV"
