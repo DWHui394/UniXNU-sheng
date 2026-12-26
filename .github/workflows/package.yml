@@ -193,8 +193,22 @@ jobs:
           echo "NATIVE_METAL_DIR=$(pwd)/NativeMetal" >> "$GITHUB_ENV"
           echo "UNIXNU_NATIVEMETAL_DIR=$(pwd)/NativeMetal" >> "$GITHUB_ENV"
 
+          # 2b. Prebuilt universal macOS glslangValidator (needed by Mesa Turnip / NativeMetal)
+          curl -fL "https://github.com/KhronosGroup/glslang/releases/download/16.7.0/glslang-16.7.0-macos-universal-release.tar.gz" -o /tmp/glslang.tar.gz
+          mkdir -p /tmp/glslang_extract
+          tar -xzf /tmp/glslang.tar.gz -C /tmp/glslang_extract
+          find /tmp/glslang_extract -type f \( -name glslangValidator -o -name glslang \) -exec cp -f {} "$HOME/.local/bin/" \;
+          chmod +x "$HOME/.local/bin/glslangValidator" || true
+          if [ ! -x "$HOME/.local/bin/glslangValidator" ] && [ -x "$HOME/.local/bin/glslang" ]; then
+            ln -sf "$HOME/.local/bin/glslang" "$HOME/.local/bin/glslangValidator"
+          fi
+          rm -rf /tmp/glslang.tar.gz /tmp/glslang_extract
+
           # 3. Only install tiny missing C tools (cmake/ninja/zstd/pkgconf/rustup are preinstalled!)
           brew install --formula dtc mtools unifdef bison
+          if [ ! -f /usr/local/opt/openssl@3/include/openssl/evp.h ] && [ ! -f /opt/homebrew/opt/openssl@3/include/openssl/evp.h ]; then
+            brew install --formula openssl@3
+          fi
           BISON_PREFIX=$(brew --prefix bison)
           {
             echo "$HOME/.cargo/bin"
@@ -221,7 +235,7 @@ jobs:
           # Fail fast, naming the tool, before building.
           ok=1
           for t in clang xcodebuild make git ninja cmake dtc fdtget fdtput aea compression_tool \
-                   mformat mcopy ipsw unifdef zstd; do
+                   mformat mcopy ipsw unifdef zstd glslangValidator; do
             command -v "$t" >/dev/null || { echo "missing tool: $t"; ok=0; }
           done
           for t in lld-link llvm-lib llvm-rc llvm-nm llvm-objcopy; do
